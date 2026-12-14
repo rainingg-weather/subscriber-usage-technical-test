@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Subscriber Usage Telemetry Console</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <span class="brand-tag">NOC // TELEMETRY</span>
+          <h1>Subscriber Usage Ledger</h1>
+        </div>
+        <div class="status-cluster">
+          <div id="api-status" class="status-pill" aria-live="polite">
+            <span class="status-dot"></span>
+            <span id="api-status-text">Checking API...</span>
+          </div>
+          <button id="refresh-btn" class="btn btn-ghost" type="button">Refresh</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="kpi-strip" aria-label="Overall Usage Summary">
+        <article class="kpi-card">
+          <span class="kpi-label">Active Subscribers</span>
+          <strong id="kpi-subscribers" class="kpi-value mono">—</strong>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Usage Snapshots</span>
+          <strong id="kpi-records" class="kpi-value mono">—</strong>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Total Call Minutes</span>
+          <strong id="kpi-calls" class="kpi-value mono">—</strong>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Total SMS Count</span>
+          <strong id="kpi-sms" class="kpi-value mono">—</strong>
+        </article>
+        <article class="kpi-card kpi-highlight">
+          <span class="kpi-label">Total Data Usage</span>
+          <strong id="kpi-data" class="kpi-value mono">—</strong>
+        </article>
+      </section>
+
+      <section class="workspace-grid">
+        <aside class="panel form-panel">
+          <div class="panel-header">
+            <h2>Record Usage</h2>
+            <span class="endpoint-tag mono">POST /api/usage</span>
+          </div>
+
+          <form id="usage-form" novalidate>
+            <div class="field">
+              <label for="subscriberId">Subscriber ID</label>
+              <input
+                id="subscriberId"
+                name="subscriberId"
+                type="text"
+                placeholder="e.g. SUB01"
+                maxlength="64"
+                required
+              />
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="callMinutes">Call Minutes</label>
+                <input
+                  id="callMinutes"
+                  name="callMinutes"
+                  type="number"
+                  min="0"
+                  step="any"
+                  placeholder="40"
+                  required
+                />
+              </div>
+
+              <div class="field">
+                <label for="smsCount">SMS Count</label>
+                <input
+                  id="smsCount"
+                  name="smsCount"
+                  type="number"
+                  min="0"
+                  step="1"
+                  placeholder="10"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="dataUsageMB">Data Usage (MB)</label>
+              <input
+                id="dataUsageMB"
+                name="dataUsageMB"
+                type="number"
+                min="0"
+                step="any"
+                placeholder="1500"
+                required
+              />
+            </div>
+
+            <button id="submit-btn" class="btn btn-primary" type="submit">
+              Submit Usage Record
+            </button>
+
+            <div id="form-feedback" class="feedback" role="status" aria-live="polite"></div>
+          </form>
+
+          <div class="quick-presets">
+            <span class="preset-title">Quick Fill</span>
+            <div class="preset-buttons">
+              <button
+                type="button"
+                class="btn-chip"
+                data-sub="SUB01"
+                data-call="45"
+                data-sms="12"
+                data-data="1800"
+              >
+                SUB01 Sample
+              </button>
+              <button
+                type="button"
+                class="btn-chip"
+                data-sub="SUB07"
+                data-call="60"
+                data-sms="14"
+                data-data="3200"
+              >
+                SUB07 (Fajar)
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        <div class="data-column">
+          <section class="panel">
+            <div class="panel-header">
+              <h2>Usage by Subscriber</h2>
+              <span class="endpoint-tag mono">GET /api/usage/summary</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Subscriber</th>
+                    <th class="num">Records</th>
+                    <th class="num">Call Min</th>
+                    <th class="num">SMS</th>
+                    <th class="num">Data (MB)</th>
+                    <th class="share-col">Share</th>
+                  </tr>
+                </thead>
+                <tbody id="summary-body">
+                  <tr>
+                    <td colspan="6" class="empty-cell">Loading summary...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header panel-header-wrap">
+              <div>
+                <h2>Recorded Usage Events</h2>
+                <span class="endpoint-tag mono">GET /api/usage</span>
+              </div>
+              <form id="filter-form" class="filter-controls">
+                <input
+                  id="filter-subscriber"
+                  type="search"
+                  placeholder="Filter subscriberId (e.g. SUB01)"
+                  aria-label="Filter by Subscriber ID"
+                />
+                <select id="filter-order" aria-label="Sort order">
+                  <option value="desc">Newest First</option>
+                  <option value="asc">Oldest First</option>
+                </select>
+                <button class="btn btn-ghost" type="submit">Apply</button>
+              </form>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Subscriber</th>
+                    <th class="num">Call Min</th>
+                    <th class="num">SMS</th>
+                    <th class="num">Data (MB)</th>
+                    <th>Recorded At (WIB)</th>
+                    <th>Record ID</th>
+                  </tr>
+                </thead>
+                <tbody id="records-body">
+                  <tr>
+                    <td colspan="6" class="empty-cell">Loading records...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>

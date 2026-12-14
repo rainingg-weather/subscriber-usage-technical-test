@@ -1,0 +1,33 @@
+{
+  "name": "subscriber-usage-technical-test",
+  "version": "1.0.0",
+  "description": "Subscriber Usage API, Snapshot Automation, SQL Solutions, and Bug Troubleshooting Technical Test",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "snapshot": "node scripts/snapshot-usage.js",
+    "cleanup": "node scripts/cleanup-snapshots.js",
+    "cleanup:dry-run": "node scripts/cleanup-snapshots.js --dry-run",
+    "cron": "node scripts/cron-scheduler.js",
+    "test": "node --test test/*.test.js",
+    "verify:sql": "node sql/verify-sql.mjs"
+  },
+  "keywords": [
+    "subscriber-usage",
+    "express",
+    "rest-api",
+    "cron",
+    "csv",
+    "sql"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.21.2",
+    "node-cron": "^3.0.3"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}

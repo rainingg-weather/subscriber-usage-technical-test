@@ -1,0 +1,19 @@
+# Subscriber Usage Snapshot Automation (Linux / macOS crontab)
+#
+# Runs 3 times daily at 08:00, 12:00, and 15:00 WIB (Asia/Jakarta, UTC+7).
+# Replace /path/to/subscriber-usage-technical-test and /usr/bin/node with your local paths.
+
+SHELL=/bin/bash
+PATH=/usr/local/bin:/usr/bin:/bin
+
+# --- Option A: Cron daemon supports CRON_TZ (cronie on Fedora/RHEL; not Debian/Ubuntu cron) ---
+CRON_TZ=Asia/Jakarta
+0 8,12,15 * * * cd /path/to/subscriber-usage-technical-test && mkdir -p logs && /usr/bin/node scripts/snapshot-usage.js >> logs/snapshot.log 2>&1
+
+# Daily retention cleanup (00:30 WIB): removes CSV snapshots older than 30 days
+30 0 * * * cd /path/to/subscriber-usage-technical-test && mkdir -p logs && /usr/bin/node scripts/cleanup-snapshots.js >> logs/cleanup.log 2>&1
+
+# --- Option B: System runs in UTC and CRON_TZ is not supported ---
+# 08:00 WIB = 01:00 UTC | 12:00 WIB = 05:00 UTC | 15:00 WIB = 08:00 UTC
+# 0 1,5,8 * * * cd /path/to/subscriber-usage-technical-test && mkdir -p logs && /usr/bin/node scripts/snapshot-usage.js >> logs/snapshot.log 2>&1
+# 30 17 * * * cd /path/to/subscriber-usage-technical-test && mkdir -p logs && /usr/bin/node scripts/cleanup-snapshots.js >> logs/cleanup.log 2>&1
